@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{
+  background-image: url('https://kilimanjaro-climbing.com/upload/iblock/f22/dq8vv222mk6hxpgpg9ejkwjegbj85vou/kilimanjaro_850.webp');
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+}
+/* === NEON ANIMATED === */
+.logo{margin-top:60px;font-size:110px;font-weight:800;letter-spacing:5px;display:flex}
+.logo span{display:inline-block;animation:neonFloat 2s ease-in-out infinite, neonGlow 1.5s ease-in-out infinite alternate}
+.logo span:nth-child(1){color:#ff00ff;animation-delay:0s}
+.logo span:nth-child(2){color:#00e5ff;animation-delay:0.2s}
+.logo span:nth-child(3){color:#ffe600;animation-delay:0.4s}
+.logo span:nth-child(4){color:#00ff88;animation-delay:0.6s}
+@keyframes neonFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-12px) scale(1.05)}}
+@keyframes neonGlow{from{text-shadow:0 0 10px currentColor,0 0 20px currentColor}to{text-shadow:0 0 20px currentColor,0 0 40px currentColor,0 0 60px currentColor}}
+
+/* === NEW YEAR WISH - FIREWORKS HALISI === */
+#newYear{position:relative;width:100%;height:340px;overflow:hidden;display:none;background:transparent}
+#fireCanvas{position:absolute;top:0;left:0;width:100%;height:100%}
+.newYearText{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:2;pointer-events:none;width:100%}
+.newYearText h2{font-family:'Great Vibes',cursive;font-size:60px;color:#fff;text-shadow:0 0 10px #fff,0 0 20px #fff,0 0 30px #ff00ff;animation:sparkle 1s infinite alternate}
+.newYearText h1{font-size:110px;font-weight:800;color:#ffe600;text-shadow:0 0 15px #ffe600,0 0 35px #ffaa00,0 0 60px #ff00ff;letter-spacing:5px}
+.newYearText p{color:#00e5ff;font-size:14px}
+@keyframes sparkle{from{opacity:0.8}to{opacity:1}
+}
+/* === SEARCH BOX === */
+.search-box{margin-top:35px; width:90%; max-width:600px; display:flex; align-items:center; background:#0d0d25; border:2px solid #ff00ff; border-radius:50px; padding:6px 8px 6px 20px; box-shadow:0 0 25px #ff00ff55}
+.search-box input{flex:1; background:transparent; border:none; outline:none; color:white; font-size:18px; padding:10px 0}
+.icon-btn{background:transparent; border:none; font-size:22px; cursor:pointer; padding:6px 8px}
+.icon-btn:hover{transform:scale(1.2)}
+.search-btn{background:linear-gradient(90deg,#ff00ff,#00e5ff); border:none; color:#050510; font-weight:800; padding:11px 22px; border-radius:50px; cursor:pointer; margin-left:5px}
+.buttons{margin-top:25px; display:flex; gap:12px}
+.buttons button{background:#1a1a3a; border:1px solid #333; color:white; padding:10px 20px; border-radius:8px; cursor:pointer}
+#listening{color:#ff00ff; font-size:14px; margin-top:10px; display:none}
+</style>
+</head>
+<body>
+
+<div id="newYear">
+  <canvas id="fireCanvas"></canvas>
+  <div class="newYearText">
+    <h2>Happy New Year</h2>
+    <h1>2027</h1>
+    <p>✨ From NEON - Mwaka Mpya Wenye Mafanikio ✨</p>
+  </div>
+</div>
+
+<div class="logo"><span>N</span><span>E</span><span>O</span><span>N</span></div>
+
+<form class="search-box" onsubmit="doSearch(event)">
+  <input id="q" type="text" placeholder="Search NEON or type a URL" autocomplete="off">
+  <button type="button" class="icon-btn" onclick="voiceSearch()" title="Voice Search">🎤</button>
+  <button type="button" class="icon-btn" onclick="imageSearch()" title="Image Search">📷</button>
+  <button class="search-btn" type="submit">Search</button>
+</form>
+<div id="listening">🎤 Nasikiliza... sema sasa!</div>
+
+<div class="buttons">
+  <button onclick="doSearch(event)">NEON Search</button>
+  <button onclick="lucky()">I'm Feeling Lucky</button>
+</div>
+
+<script>
+// === FIREWORKS HALISI ===
+let canvas = document.getElementById('fireCanvas');
+let ctx = canvas ? canvas.getContext('2d') : null;
+let particles = [];
+let rockets = [];
+function resizeCanvas(){ if(!canvas) return; canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; }
+function launch(){ rockets.push({x: Math.random()*canvas.width, y: canvas.height, vx: (Math.random()-0.5)*2, vy: -(Math.random()*4+8), color: ['#ff00ff','#ffe600','#00e5ff','#00ff88','#ff4444'][Math.floor(Math.random()*5)]}); }
+function explode(x,y,color){ for(let i=0;i<80;i++){ let angle = (Math.PI*2*i)/80; let speed = Math.random()*6+2; particles.push({x:x, y:y, vx: Math.cos(angle)*speed, vy: Math.sin(angle)*speed, life: 100, color: color, size: Math.random()*3+1}); } }
+function animateFireworks(){
+  if(!ctx) return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  for(let i=rockets.length-1;i>=0;i--){ let r = rockets[i]; r.x += r.vx; r.y += r.vy; r.vy += 0.1; ctx.beginPath(); ctx.arc(r.x, r.y, 2, 0, Math.PI*2); ctx.fillStyle=r.color; ctx.fill(); if(r.vy > -1){ explode(r.x, r.y, r.color); rockets.splice(i,1); } }
+  for(let i=particles.length-1;i>=0;i--){ let p = particles[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.vx *= 0.98; p.vy *= 0.98; p.life--; ctx.globalAlpha = p.life/100; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2); ctx.fillStyle=p.color; ctx.fill(); ctx.globalAlpha = 1; if(p.life<=0) particles.splice(i,1); }
+  requestAnimationFrame(animateFireworks);
+}
+let today = new Date();
+let endDate = new Date("2027-01-05T23:59:59");
+if(today <= endDate){
+  document.getElementById('newYear').style.display = 'block';
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+  setInterval(launch, 600);
+  animateFireworks();
+}
+
+// === 2. VOICE SEARCH ===
+function voiceSearch(){
+  let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Speech){ alert("Simu / Browser yako haina Voice Search. Tumia Chrome."); return; }
+  let rec = new Speech();
+  rec.lang = 'en-US'; // Badilisha kuwa 'sw-TZ' ukitaka Kiswahili
+  document.getElementById('listening').style.display = 'block';
+  rec.start();
+  rec.onresult = function(e){
+    let text = e.results[0][0].transcript;
+    document.getElementById('q').value = text;
+    document.getElementById('listening').style.display = 'none';
+    window.location.href = 'results.html?q=' + encodeURIComponent(text);
+  };
+  rec.onerror = function(){ document.getElementById('listening').style.display = 'none'; }
+}
+
+// === 3. IMAGE SEARCH ===
+function imageSearch(){
+  let val = document.getElementById('q').value || "Tanzania";
+  window.location.href = 'images.html?q=' + encodeURIComponent(val);
+}
+
+function doSearch(e){
+  e.preventDefault();
+  let val = document.getElementById('q').value;
+  if(!val) return;
+  window.location.href = 'results.html?q=' + encodeURIComponent(val);
+}
+function lucky(){
+  let topics = ["Tanzania","Bongo Flava","Simba SC","Yanga SC","Mount Kilimanjaro","Zanzibar"];
+  window.location.href = 'results.html?q=' + topics[Math.floor(Math.random()*topics.length)];
+}
+</script>
+</body>
+</html>

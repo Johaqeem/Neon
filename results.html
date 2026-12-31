@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON Search</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+body{background:#050510;color:white;min-height:100vh}
+.header{display:flex;align-items:center;gap:20px;padding:12px 25px;border-bottom:1px solid #222;flex-wrap:wrap}
+.logo{font-size:28px;font-weight:800;cursor:pointer}
+.logo span:nth-child(1){color:#ff00ff}.logo span:nth-child(2){color:#00e5ff}.logo span:nth-child(3){color:#ffe600}.logo span:nth-child(4){color:#00ff88}
+.search-box{flex:1;max-width:550px;display:flex;align-items:center;background:#0d0d25;border:2px solid #ff00ff;border-radius:50px;padding:5px 5px 5px 18px}
+.search-box input{flex:1;background:transparent;border:none;outline:none;color:white;font-size:16px}
+.icon-btn{background:transparent;border:none;font-size:20px;cursor:pointer}
+.search-btn{background:linear-gradient(90deg,#ff00ff,#00e5ff);border:none;font-weight:700;padding:9px 16px;border-radius:50px;cursor:pointer}
+.tabs{display:flex;gap:20px;padding:10px 25px;color:#aaa;font-size:14px;overflow-x:auto}
+.tabs span{cursor:pointer;white-space:nowrap}.tabs b{color:#00e5ff}
+.container{max-width:900px;padding:20px 25px}
+.ai-box{background:linear-gradient(135deg,#1a0033,#001a33);border:1px solid #ff00ff55;border-radius:15px;padding:18px;margin-bottom:20px}
+.ai-box h3{color:#ff00ff;margin-bottom:8px}.ai-box p{line-height:1.6;color:#ddd}
+.result{margin-bottom:28px}.result h3{color:#00e5ff;font-size:20px;cursor:pointer}.result h3:hover{text-decoration:underline}.result .link{color:#00ff88;font-size:13px}.result p{color:#bbb;margin-top:5px;line-height:1.5}
+.social-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:15px 0}
+.social-card{background:#0d0d25;border:1px solid #333;border-radius:15px;padding:18px 10px;text-align:center;cursor:pointer;transition:0.2s}
+.social-card:hover{border-color:#ff00ff;transform:scale(1.05);box-shadow:0 0 15px #ff00ff55}
+.social-card div{font-size:35px}.social-card b{font-size:14px;display:block;margin-top:8px}.social-card small{color:#888;font-size:11px}
+.music-card{display:flex;gap:12px;background:#0d0d25;border-radius:12px;padding:10px;margin-bottom:12px;align-items:center}
+.music-card img{width:60px;height:60px;border-radius:10px;object-fit:cover}
+.music-card b{font-size:15px}.music-card p{color:#888;font-size:13px}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo" onclick="location.href='index.html'"><span>N</span><span>E</span><span>O</span><span>N</span></div>
+  <form class="search-box" onsubmit="doSearch(event)"><input id="q" type="text"><button type="button" class="icon-btn" onclick="voice()">🎤</button><button type="button" class="icon-btn" onclick="location.href='images.html?q='+encodeURIComponent(document.getElementById('q').value)">📷</button><button class="search-btn">Search</button></form>
+</div>
+<div class="tabs">
+  <span onclick="showTab('all')">All</span>
+  <span onclick="location.href='images.html?q='+query">Images</span>
+  <b id="tabSocial" onclick="showTab('social')">Social 🔥</b>
+  <span onclick="showTab('music')">Music 🎵</span>
+  <span onclick="showTab('news')">News</span>
+</div>
+
+<div class="container">
+  <div id="aiBox" class="ai-box" style="display:none"></div>
+
+  <!-- SOCIAL SECTION -->
+  <div id="socialSection" style="display:none">
+    <h3 style="margin-bottom:5px">Tafuta "<span id="sq"></span>" kwenye Mitandao yote ya Kijamii 👇</h3>
+    <p style="color:#888;font-size:13px;margin-bottom:10px">Bonyeza app yoyote - itakupeleka moja kwa moja kwenye matokeo ya huko</p>
+    <div class="social-grid" id="socialGrid"></div>
+    <h3 style="margin-top:20px">Posts & Habari kutoka Mitandaoni</h3>
+    <div id="socialResults"></div>
+  </div>
+
+  <!-- MUSIC SECTION -->
+  <div id="musicSection" style="display:none"><h3>🎵 Muziki - Spotify / Apple Music style</h3><div id="musicResults" style="margin-top:15px"></div></div>
+
+  <!-- NORMAL RESULTS -->
+  <div id="normalSection"><div id="results"></div></div>
+</div>
+
+<script>
+let query = new URLSearchParams(location.search).get('q') || "";
+document.getElementById('q').value = query;
+document.getElementById('sq').textContent = query;
+
+// === SOCIAL PLATFORMS - Link za kweli za kutafuta ===
+let platforms = [
+  {name:"Facebook", icon:"📘", color:"#1877F2", url:`https://www.facebook.com/search/top/?q=${encodeURIComponent(query)}`, desc:"Posts, Pages, Watu"},
+  {name:"X (Twitter)", icon:"𝕏", color:"#000", url:`https://x.com/search?q=${encodeURIComponent(query)}&src=typed_query`, desc:"Tweets, Trends"},
+  {name:"Instagram", icon:"📸", color:"#E1306C", url:`https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(query)}`, desc:"Picha, Reels"},
+  {name:"TikTok", icon:"🎵", color:"#000", url:`https://www.tiktok.com/search?q=${encodeURIComponent(query)}`, desc:"Videos fupi"},
+  {name:"YouTube", icon:"▶️", color:"#FF0000", url:`https://www.youtube.com/results?search_query=${encodeURIComponent(query)}`, desc:"Videos"},
+  {name:"Spotify", icon:"🎧", color:"#1DB954", url:`https://open.spotify.com/search/${encodeURIComponent(query)}`, desc:"Muziki, Podcast"},
+  {name:"Threads", icon:"🧵", color:"#000", url:`https://www.threads.net/search?q=${encodeURIComponent(query)}`, desc:"Threads Posts"},
+  {name:"LinkedIn", icon:"💼", color:"#0A66C2", url:`https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(query)}`, desc:"Kazi, Biashara"},
+  {name:"Reddit", icon:"🤖", color:"#FF4500", url:`https://www.reddit.com/search/?q=${encodeURIComponent(query)}`, desc:"Majadiliano"},
+  {name:"Pinterest", icon:"📌", color:"#E60023", url:`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(query)}`, desc:"Picha, Ideas"},
+  {name:"Snapchat", icon:"👻", color:"#FFFC00", url:`https://www.snapchat.com/explore/${encodeURIComponent(query)}`, desc:"Stories"},
+  {name:"WhatsApp", icon:"💬", color:"#25D366", url:`https://wa.me/?text=${encodeURIComponent(query)}`, desc:"Share / Channels"},
+];
+
+document.getElementById('socialGrid').innerHTML = platforms.map(p=>`
+  <div class="social-card" onclick="window.open('${p.url}','_blank')">
+    <div>${p.icon}</div><b>${p.name}</b><small>${p.desc}</small>
+  </div>`).join('');
+
+function showTab(tab){
+  document.getElementById('socialSection').style.display = tab=='social'?'block':'none';
+  document.getElementById('musicSection').style.display = tab=='music'?'block':'none';
+  document.getElementById('normalSection').style.display = (tab=='all'||tab=='news')?'block':'none';
+  if(tab=='music') loadMusic();
+  if(tab=='social') loadSocialPosts();
+  window.scrollTo(0,0);
+}
+
+function doSearch(e){ e.preventDefault(); location.href='results.html?q='+encodeURIComponent(document.getElementById('q').value); }
+function voice(){ alert("Tumia 🎤 kwenye Home page"); }
+
+// === MUSIC - Data halisi kutoka iTunes (kama Spotify) ===
+function loadMusic(){
+  fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&media=music&limit=10`)
+  .then(r=>r.json()).then(d=>{
+    document.getElementById('musicResults').innerHTML = d.results.map(m=>`
+      <div class="music-card">
+        <img src="${m.artworkUrl100}">
+        <div style="flex:1"><b>${m.trackName}</b><p>${m.artistName} • ${m.collectionName||''}</p></div>
+        <audio controls src="${m.previewUrl}" style="width:130px"></audio>
+      </div>`).join('') || "Hakuna muziki uliopatikana";
+  }).catch(()=> document.getElementById('musicResults').innerHTML="Tafuta kwenye Spotify: <a href='https://open.spotify.com/search/"+encodeURIComponent(query)+"' target='_blank' style='color:#1DB954'>Fungua Spotify</a>");
+}
+
+// === SOCIAL POSTS - Kutoka Wikipedia / News API ===
+function loadSocialPosts(){
+  fetch(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=5`)
+  .then(r=>r.json()).then(d=>{
+    document.getElementById('socialResults').innerHTML = d.query.search.map(s=>`
+      <div class="result"><h3 onclick="window.open('https://en.wikipedia.org/wiki/${encodeURIComponent(s.title)}','_blank')">${s.title}</h3><div class="link">en.wikipedia.org • Trending Topic</div><p>${s.snippet.replace(/<[^>]*>/g,'')}...</p></div>`).join('');
+  });
+}
+
+// === NORMAL SEARCH (kama zamani) ===
+fetch(`https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrlimit=6&prop=extracts|pageimages&exintro=1&explaintext=1&piprop=thumbnail&pithumbsize=400&format=json&origin=*`)
+.then(r=>r.json()).then(d=>{
+  let pages = d.query ? Object.values(d.query.pages) : [];
+  document.getElementById('aiBox').style.display='block';
+  document.getElementById('aiBox').innerHTML = `<h3>✨ NEON AI Overview</h3><p>${pages[0]?pages[0].extract.substring(0,400)+'...':'Habari kuhusu '+query}</p>`;
+  document.getElementById('results').innerHTML = pages.map(p=>`
+    <div class="result"><h3 onclick="window.open('https://en.wikipedia.org/wiki/${encodeURIComponent(p.title)}','_blank')">${p.title}</h3><div class="link">en.wikipedia.org › ${p.title}</div><p>${p.extract?p.extract.substring(0,200)+'...':''}</p></div>`).join('');
+});
+</script>
+</body>
+</html>
